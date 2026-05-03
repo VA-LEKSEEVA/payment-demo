@@ -1,302 +1,692 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Gateways Integration – Demo Repository</title>
-    <style>
-        body {
-            font-family: Georgia, "Times New Roman", serif;
-            line-height: 1.5;
-            margin: 40px;
-            color: #1f1f1f;
-            background: #fafbfc;
-        }
-        h1, h2, h3 {
-            color: #0f2742;
-            margin-top: 20px;
-            margin-bottom: 10px;
-        }
-        h1 { font-size: 28px; border-bottom: 2px solid #d7dde5; padding-bottom: 8px; }
-        h2 { font-size: 22px; border-bottom: 1px solid #d7dde5; padding-bottom: 4px; }
-        h3 { font-size: 18px; }
-        .repo-header {
-            background: #eef3f8;
-            border: 1px solid #c7cdd6;
-            padding: 16px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-        .file-tree {
-            background: #fff;
-            border: 1px solid #d6dde6;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 20px;
-            font-family: monospace;
-            line-height: 1.8;
-        }
-        .file-tree .dir { color: #0f2742; font-weight: bold; }
-        .file-tree .file { color: #1f1f1f; cursor: pointer; }
-        .file-tree .file:hover { text-decoration: underline; color: #0f2742; }
-        .tab-content {
-            background: #fff;
-            border: 1px solid #d6dde6;
-            border-radius: 6px;
-            padding: 20px;
-            margin-top: 20px;
-            display: none;
-        }
-        .tab-content.active { display: block; }
-        .tabs {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 10px;
-        }
-        .tab {
-            background: #eef3f8;
-            border: 1px solid #c7cdd6;
-            padding: 8px 18px;
-            border-radius: 4px 4px 0 0;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .tab.active {
-            background: #fff;
-            border-bottom-color: #fff;
-            font-weight: bold;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            font-size: 13px;
-        }
-        th, td {
-            border: 1px solid #c7cdd6;
-            padding: 8px;
-            vertical-align: top;
-        }
-        th { background: #eef3f8; text-align: left; }
-        .note, .warning, .decision {
-            padding: 10px 12px;
-            margin: 12px 0;
-            border-left: 4px solid;
-        }
-        .note { background: #f7f9fc; border-color: #6b88a8; }
-        .warning { background: #fff7ec; border-color: #d28f2d; }
-        .decision { background: #eef8f0; border-color: #5c9a69; }
-        pre {
-            background: #f4f6f8;
-            border: 1px solid #d6dde6;
-            padding: 12px;
-            white-space: pre-wrap;
-            font-size: 12px;
-        }
-        a { color: #0f67a1; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Portfolio — Payment Integration Case</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --brand: #1e3a8a;
+      --brand-soft: #eaf1ff;
+      --line: #dbe3ef;
+      --green: #0f9f6e;
+      --green-soft: #def7ec;
+      --amber-soft: #fef3c7;
+      --shadow: 0 16px 40px rgba(31, 41, 55, 0.08);
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.9), transparent 30%),
+        linear-gradient(135deg, #f5efe4 0%, #dfe9f7 100%);
+      color: var(--ink);
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(30,58,138,0.96), rgba(49,89,214,0.9));
+      color: #fff;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      line-height: 1.6;
+      opacity: 0.96;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 0.82rem;
+    }
+
+    h2 {
+      color: var(--brand);
+      font-size: 1.45rem;
+      margin-bottom: 14px;
+      padding-left: 14px;
+      border-left: 5px solid var(--brand);
+    }
+
+    h3 {
+      color: var(--brand);
+      font-size: 1.08rem;
+      margin: 18px 0 10px;
+    }
+
+    p, li {
+      line-height: 1.6;
+      font-size: 0.97rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .panel, .stat {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 1.55rem;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef5ff;
+      color: var(--brand);
+    }
+
+    .total-row {
+      background: #eef5ff;
+      font-weight: 700;
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+    }
+
+    .formula {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f2f6fb;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .arch {
+      background: linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .arch-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 8px auto;
+      max-width: 760px;
+    }
+
+    .arch-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .arch-chip, .gateway-btn {
+      border-radius: 14px;
+      padding: 10px 16px;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      min-width: 145px;
+    }
+
+    .stripe { background: linear-gradient(135deg, #635bff, #4f46e5); }
+    .paypal { background: linear-gradient(135deg, #0070ba, #003087); }
+    .yookassa { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .risk-tag {
+      display: inline-block;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eef5ff;
+      border: 1px solid #d6e4ff;
+      color: var(--brand);
+      font-size: 0.8rem;
+    }
+
+    .demo-box {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .pay-button {
+      background: linear-gradient(135deg, #0f9f6e, #0b8159);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 14px;
+    }
+
+    .demo-message {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1px solid #f3e2a3;
+    }
+
+    .info-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f2f7fd;
+      border: 1px solid var(--line);
+    }
+
+    footer {
+      text-align: center;
+      color: #4b5563;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+
+    canvas {
+      max-height: 300px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 1.85rem;
+      }
+
+      .card {
+        padding: 22px 18px;
+      }
+
+      body {
+        padding: 18px 10px 36px;
+      }
+
+      table {
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="repo-header">
-        <h1>📦 payment-gateways-integration</h1>
-        <p><strong>Public repository</strong> – демонстрация навыков Project / Product Management</p>
-        <p>Проект: интеграция трёх платёжных шлюзов (Stripe, PayPal, ЮKassa) для книжного интернет-магазина через единый Payment Abstraction Layer.</p>
-        <p><strong>Цель:</strong> рост Payment Success Rate до 80%+ и появление выручки от международной аудитории.</p>
-        <p><strong>Бюджет:</strong> 5.7 – 6.5 млн ₽ | <strong>Срок:</strong> 11-12 недель</p>
-    </div>
+  <div class="container">
 
-    <div class="file-tree">
-        <div class="dir">📁 payment-gateways-integration/</div>
-        <div style="padding-left: 20px;">
-            <div class="file" onclick="openTab('readme')">📄 README.md</div>
-            <div class="dir">📁 docs/</div>
-            <div style="padding-left: 20px;">
-                <div class="file" onclick="openTab('business-case')">📄 01-business-case.md</div>
-                <div class="file" onclick="openTab('architecture')">📄 02-architecture.md</div>
-                <div class="file" onclick="openTab('roadmap')">📄 03-roadmap.md</div>
-                <div class="file" onclick="openTab('budget')">📄 04-budget.md</div>
-                <div class="file" onclick="openTab('metrics')">📄 05-metrics.md</div>
-                <div class="file" onclick="openTab('risks')">📄 06-risks.md</div>
-                <div class="file" onclick="openTab('abtest')">📄 07-abtest-plan.md</div>
-            </div>
-            <div class="dir">📁 sprint-artifacts/</div>
-            <div style="padding-left: 20px;">
-                <div class="file" onclick="openTab('sprint1')">📄 sprint-1-goals.md</div>
-                <div class="file" onclick="openTab('retro1')">📄 retrospective-1.md</div>
-            </div>
-            <div class="dir">📁 templates/</div>
-            <div style="padding-left: 20px;">
-                <div class="file" onclick="alert('Шаблон ADR: заголовок, контекст, решение, последствия, статус.')">📄 decision-record.md</div>
-                <div class="file" onclick="alert('Шаблон реестра рисков: ID, описание, вероятность, влияние, триггер, упреждение, реакция.')">📄 risk-register.md</div>
-            </div>
+    <section class="card hero">
+      <div class="badge">PM portfolio demo • payment integration case</div>
+      <h1>Интеграция платежных шлюзов для книжного интернет-магазина</h1>
+      <p>
+        Stripe • PayPal • ЮKassa<br />
+        Бюджет <strong>5,7–6,5 млн ₽</strong> • Срок <strong>11–12 недель</strong> • Конверсия checkout <strong>58–63%</strong><br />
+        Архитектура: <strong>Payment Gateway Manager / слой абстракции</strong>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1. Оценка проекта по ключевым метрикам</h2>
+
+      <div class="grid-4">
+        <div class="stat">
+          <div class="stat-label">CAPEX проекта</div>
+          <div class="stat-value">5,7–6,5 млн ₽</div>
+          <div class="stat-sub">57 чел.-недель + резерв 15%</div>
         </div>
-    </div>
+        <div class="stat">
+          <div class="stat-label">Срок реализации</div>
+          <div class="stat-value">11–12 недель</div>
+          <div class="stat-sub">6 этапов roadmap</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Конверсия checkout</div>
+          <div class="stat-value">58–63%</div>
+          <div class="stat-sub">baseline 52%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Поддержка после релиза</div>
+          <div class="stat-value">80–120 тыс. ₽ / мес</div>
+          <div class="stat-sub">без учета комиссий провайдеров</div>
+        </div>
+      </div>
 
-    <div class="tabs">
-        <div class="tab active" onclick="openTab('readme')">README</div>
-        <div class="tab" onclick="openTab('business-case')">Business Case</div>
-        <div class="tab" onclick="openTab('architecture')">Architecture</div>
-        <div class="tab" onclick="openTab('roadmap')">Roadmap</div>
-        <div class="tab" onclick="openTab('budget')">Budget</div>
-        <div class="tab" onclick="openTab('metrics')">Metrics</div>
-        <div class="tab" onclick="openTab('risks')">Risks</div>
-        <div class="tab" onclick="openTab('abtest')">A/B Test</div>
-        <div class="tab" onclick="openTab('sprint1')">Sprint-1</div>
-        <div class="tab" onclick="openTab('retro1')">Retro-1</div>
-    </div>
+      <h3>Бюджет по шлюзам</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Шлюз</th>
+            <th>Состав работ</th>
+            <th>Чел.-недели</th>
+            <th>Бюджет</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stripe</td>
+            <td>Payment Intents, 3DS, webhooks, Apple/Google Pay, refunds, disputes</td>
+            <td>20 чел.-нед.</td>
+            <td>≈ 2,0 млн ₽</td>
+          </tr>
+          <tr>
+            <td>PayPal</td>
+            <td>Smart Buttons, Orders API v2, IPN/webhooks, refunds, disputes</td>
+            <td>16 чел.-нед.</td>
+            <td>≈ 1,6 млн ₽</td>
+          </tr>
+          <tr>
+            <td>ЮKassa</td>
+            <td>REST API, СБП, чеки 54-ФЗ, интеграция с 1С</td>
+            <td>12 чел.-нед.</td>
+            <td>≈ 1,2 млн ₽</td>
+          </tr>
+          <tr>
+            <td>Слой абстракции</td>
+            <td>Payment Gateway Manager, smart routing, fallback, webhooks, metrics</td>
+            <td>9 чел.-нед.</td>
+            <td>≈ 0,9 млн ₽</td>
+          </tr>
+          <tr class="total-row">
+            <td>Итого</td>
+            <td>Все интеграции + foundation</td>
+            <td>57 чел.-нед.</td>
+            <td>5,7 млн ₽ + резерв 15% = 6,5 млн ₽</td>
+          </tr>
+        </tbody>
+      </table>
 
-    <!-- Tab contents -->
-    <div id="readme" class="tab-content active">
-        <h2>README.md</h2>
-        <p><strong>Project:</strong> Интеграция платёжных шлюзов для BookWorld</p>
-        <p>Книжный интернет-магазин расширяет способы оплаты, чтобы принимать карты зарубежных банков (Stripe), кошельки PayPal и локальные платежи РФ (ЮKassa). Репозиторий содержит полный набор управленческих артефактов, созданных в рамках тестового задания на позицию Project/Product Manager.</p>
-        <h3>📂 Что внутри</h3>
-        <ul>
-            <li><strong>docs/</strong> – бизнес-кейс, архитектурное решение, дорожная карта, бюджет, метрики, риски, план A/B-теста.</li>
-            <li><strong>sprint-artifacts/</strong> – пример целей первого спринта и ретроспективы.</li>
-            <li><strong>templates/</strong> – шаблоны ADR и реестра рисков для повторного использования.</li>
-        </ul>
-        <p>Каждый документ демонстрирует сквозной процесс от бизнес-цели до операционного мониторинга.</p>
-        <div class="note">Этот репозиторий – демо-версия для собеседования. Реального кода нет, только проектная документация.</div>
-    </div>
+      <div class="callout">
+        <strong>Как считался бюджет:</strong><br />
+        Оценка выполнена методом bottom-up estimation. Для каждого шлюза были выделены backend, frontend, QA и инфраструктурные работы, затем они были агрегированы в чел.-недели.
+      </div>
 
-    <div id="business-case" class="tab-content">
-        <h2>01-business-case.md</h2>
-        <h3>Бизнес-контекст</h3>
-        <p>Интернет-магазин книг принимает оплату только картами российских банков. Это блокирует зарубежную аудиторию (экспаты, студенты, релоканты), чьи карты не работают с текущим эквайрингом.</p>
-        <h3>Цель</h3>
-        <p>Расширить географию платежей за счёт международных шлюзов (Stripe, PayPal) и усилить локальный эквайринг (ЮKassa). Ожидаемый результат: рост Payment Success Rate (PSR) ≥80%, появление зарубежной выручки (8-12% GMV).</p>
-        <h3>Главный KPI</h3>
-        <p>Payment Success Rate (доля успешных оплат) и Monthly New Paying Users из-за рубежа.</p>
-    </div>
+      <div class="formula">
+        Формула: 57 чел.-недель × 100 000 ₽ = 5 700 000 ₽ → резерв 15% = 855 000 ₽ → итог = 6 555 000 ₽
+      </div>
 
-    <div id="architecture" class="tab-content">
-        <h2>02-architecture.md (ADR)</h2>
-        <h3>Решение: Payment Abstraction Layer + Hosted Fields</h3>
-        <p>Мы строим единый внутренний сервис (Payment Gateway Manager) с адаптерами для Stripe, PayPal, ЮKassa. Интерфейс: <code>createPayment</code>, <code>capture</code>, <code>refund</code>, <code>getStatus</code>, <code>handleWebhook</code>.</p>
-        <p>На фронте используются hosted fields (Stripe Elements, PayPal Smart Buttons, ЮKassa Checkout) – данные карт не проходят через серверы магазина (PCI DSS compliance).</p>
-        <h3>Обоснование</h3>
-        <table>
-            <tr><th>Критерий</th><th>Прямые интеграции</th><th>PAL (выбрано)</th><th>Агрегатор</th></tr>
-            <tr><td>Безопасность (PCI)</td><td>Высокий риск</td><td>✅ Вне PCI DSS</td><td>✅</td></tr>
-            <tr><td>Масштабируемость</td><td>Дублирование кода</td><td>✅ Добавление адаптера</td><td>Зависимость от вендора</td></tr>
-            <tr><td>Контроль над UX</td><td>Полный</td><td>✅ Гибкий routing</td><td>Ограничен</td></tr>
-            <tr><td>Стоимость изменений</td><td>Высокая</td><td>✅ Низкая</td><td>Средняя</td></tr>
-        </table>
-        <p>Схема движения платежа: <code>Пользователь → Checkout → Order Service → PAL → Stripe/PayPal/ЮKassa → Webhook → PAL → Order Update</code>.</p>
-    </div>
+      <h3>Сроки и интеграция</h3>
+      <div class="grid-3">
+        <div class="panel">
+          <strong>Discovery & Design</strong><br />
+          1 неделя<br />
+          Требования, юр. периметр, ADR, roadmap
+        </div>
+        <div class="panel">
+          <strong>Foundation + Local Wave</strong><br />
+          4 недели<br />
+          Payment Gateway Manager + запуск ЮKassa
+        </div>
+        <div class="panel">
+          <strong>International Wave + Rollout</strong><br />
+          6–7 недель<br />
+          Stripe, PayPal, A/B test, раскатка
+        </div>
+      </div>
 
-    <div id="roadmap" class="tab-content">
-        <h2>03-roadmap.md</h2>
-        <h3>Дорожная карта (6 этапов, 11-12 недель)</h3>
-        <table>
-            <tr><th>Этап</th><th>Название</th><th>Длительность</th><th>Gate-критерий</th></tr>
-            <tr><td>0</td><td>Discovery & Design</td><td>1 нед</td><td>PRD + ADR утверждены</td></tr>
-            <tr><td>1</td><td>Foundation (PAL)</td><td>2 нед</td><td>Тестовый платёж через mock проходит end-to-end</td></tr>
-            <tr><td>2</td><td>Local Wave (ЮKassa)</td><td>2 нед</td><td>ЮKassa на 10% трафика, PSR ≥75%</td></tr>
-            <tr><td>3</td><td>International Wave 1 (Stripe)</td><td>2-3 нед</td><td>Оплаты картами 5+ стран в стейдже</td></tr>
-            <tr><td>4</td><td>International Wave 2 (PayPal)</td><td>2 нед</td><td>PayPal end-to-end, ЮKassa 100% трафика</td></tr>
-            <tr><td>5</td><td>Validation & Rollout</td><td>2 нед</td><td>PSR ≥80%, A/B-тест пройден, раскатка на 100%</td></tr>
-        </table>
-    </div>
+      <div class="callout">
+        <strong>Время интеграции на каждый шлюз:</strong><br />
+        Stripe — 4–6 недель<br />
+        PayPal — 3–5 недель<br />
+        ЮKassa — 2–4 недели
+      </div>
 
-    <div id="budget" class="tab-content">
-        <h2>04-budget.md</h2>
-        <h3>Модель расчёта</h3>
-        <p>Бюджет = Σ(чел.-недель × стоимость чел.-недели) + 15% резерв.</p>
-        <p>Средняя ставка: 100 000 ₽ / чел.-неделя (полная стоимость с налогами, рынок РФ 2026).</p>
-        <table>
-            <tr><th>Шлюз / компонент</th><th>Чел.-недели</th><th>Сумма, млн ₽</th></tr>
-            <tr><td>Слой абстракции</td><td>9</td><td>0.9</td></tr>
-            <tr><td>ЮKassa</td><td>12</td><td>1.2</td></tr>
-            <tr><td>Stripe</td><td>20</td><td>2.0</td></tr>
-            <tr><td>PayPal</td><td>16</td><td>1.6</td></tr>
-            <tr><td><strong>Итого без резерва</strong></td><td><strong>57</strong></td><td><strong>5.7</strong></td></tr>
-            <tr><td>Резерв 15%</td><td>-</td><td>0.855</td></tr>
-            <tr><td><strong>Итоговый бюджет</strong></td><td><strong>57</strong></td><td><strong>≈ 6.5 млн ₽</strong></td></tr>
-        </table>
-        <p>Операционные расходы (комиссии): 2-4% от GMV в зависимости от микса шлюзов.</p>
-    </div>
+      <div class="grid-2">
+        <div class="panel">
+          <strong>Ожидаемая конверсия</strong><br />
+          Baseline: 52%<br />
+          После запуска новых методов оплаты: 58–63%<br />
+          Модель: из 10 000 пользователей checkout часть возвращается за счет удобных методов оплаты и снижения drop-off.
+        </div>
+        <div class="panel">
+          <strong>Операционные расходы</strong><br />
+          CAPEX: 5,7–6,5 млн ₽<br />
+          OPEX комиссий: 2–4% от GMV<br />
+          Поддержка: 80–120 тыс. ₽ / мес
+        </div>
+      </div>
+    </section>
 
-    <div id="metrics" class="tab-content">
-        <h2>05-metrics.md (KPI)</h2>
-        <div class="decision"><strong>Целевые значения через 3 месяца после релиза</strong></div>
-        <table>
-            <tr><th>Категория</th><th>Метрика</th><th>Цель</th></tr>
-            <tr><td>Бизнес</td><td>Payment Success Rate</td><td>≥ 80%</td></tr>
-            <tr><td>Бизнес</td><td>Доля зарубежных заказов (от GMV)</td><td>8-12%</td></tr>
-            <tr><td>Бизнес</td><td>Конверсия checkout</td><td>рост с 55% до >65%</td></tr>
-            <tr><td>Операции</td><td>Refund Rate</td><td>не более +0.5 п.п.</td></tr>
-            <tr><td>Операции</td><td>Chargeback Rate</td><td>< 1%</td></tr>
-            <tr><td>Техника</td><td>Webhook Delivery Rate</td><td>> 99%</td></tr>
-            <tr><td>Техника</td><td>API p95 latency</td><td>< 800 мс</td></tr>
-            <tr><td>Delivery</td><td>Velocity (story points/sprint)</td><td>стабильный тренд</td></tr>
-        </table>
-    </div>
+    <section class="card">
+      <h2>2. Архитектура и интеграции</h2>
 
-    <div id="risks" class="tab-content">
-        <h2>06-risks.md (реестр рисков)</h2>
-        <table>
-            <tr><th>ID</th><th>Риск</th><th>Вер-ть</th><th>Влияние</th><th>Митигация</th></tr>
-            <tr><td>R1</td><td>Санкции: Stripe/PayPal закроют аккаунт</td><td>Средняя</td><td>Критичное</td><td>Юрлицо в дружественной юрисдикции, запасной MoR (Paddle)</td></tr>
-            <tr><td>R2</td><td>Bus-factor (уход ведущего разработчика)</td><td>Высокая</td><td>Высокое</td><td>Парное программирование, shadow assignee, cross-skill ротация</td></tr>
-            <tr><td>R3</td><td>Потеря webhook-событий</td><td>Средняя</td><td>Высокое</td><td>Очередь + retry + ежесуточная сверка статусов</td></tr>
-            <tr><td>R4</td><td>Несоответствие 54-ФЗ (чеки)</td><td>Высокая</td><td>Высокое</td><td>«Чеки от ЮKassa», тестирование чека на этапе 2</td></tr>
-            <tr><td>R5</td><td>Двойные списания</td><td>Средняя</td><td>Критичное</td><td>Idempotency keys, проверка статуса перед повтором</td></tr>
-        </table>
-    </div>
+      <div class="arch">
+        <div class="arch-item">Клиент / Checkout</div>
+        <div class="arch-item">API Gateway / Order Service</div>
+        <div class="arch-item"><strong>Payment Gateway Manager</strong><br />единый слой абстракции</div>
+        <div class="arch-row">
+          <div class="arch-chip stripe">Stripe Adapter</div>
+          <div class="arch-chip paypal">PayPal Adapter</div>
+          <div class="arch-chip yookassa">ЮKassa Adapter</div>
+        </div>
+        <div class="arch-item">Webhook Handler + Idempotency + Queue</div>
+        <div class="arch-item">1С • Email • Analytics • Reporting</div>
+      </div>
 
-    <div id="abtest" class="tab-content">
-        <h2>07-abtest-plan.md</h2>
-        <h3>План A/B-теста перед полной раскаткой</h3>
-        <p><strong>Гипотеза:</strong> добавление Stripe и PayPal для зарубежной аудитории увеличит конверсию checkout минимум на 8 п.п.</p>
-        <p><strong>Дизайн:</strong> 50% пользователей (гео за пределами РФ) видят только текущий способ оплаты (контроль), 50% видят новые шлюзы (тест).</p>
-        <p><strong>Primary метрика:</strong> Checkout Conversion Rate.</p>
-        <p><strong>Вторичные:</strong> Refund Rate, Chargeback Rate, NPS блока оплаты.</p>
-        <p><strong>Длительность:</strong> 2 недели (для стат. значимости).</p>
-        <p><strong>Критерий успеха:</strong> p-value < 0.05, рост CR ≥ 5% относительно контроля.</p>
-    </div>
+      <div class="callout">
+        <strong>Выбранный способ интеграции:</strong> server-side REST API + hosted fields + единый слой абстракции Payment Gateway Manager.<br /><br />
+        <strong>Почему именно так:</strong><br />
+        1. Данные карты не проходят через сервер магазина.<br />
+        2. Order Service не зависит от конкретного шлюза.<br />
+        3. Новый PSP можно подключить через новый адаптер без переписывания checkout.
+      </div>
 
-    <div id="sprint1" class="tab-content">
-        <h2>sprint-1-goals.md</h2>
-        <h3>Первый спринт (2 недели): Foundation</h3>
-        <p><strong>Цель:</strong> построить Payment Gateway Manager и провести первый end-to-end платёж через mock-адаптер.</p>
-        <ul>
-            <li>Спроектировать интерфейс PAL (createPayment, capture, refund, getStatus, handleWebhook).</li>
-            <li>Реализовать mock-адаптер для интеграционного тестирования.</li>
-            <li>Настроить очередь webhook-событий с idempotency.</li>
-            <li>Покрыть автотестами ключевые сценарии (≥80% coverage).</li>
-        </ul>
-        <p><strong>Definition of Done:</strong> код в основной ветке, тесты проходят, PR просмотрен Tech Lead'ом, документация API в Confluence.</p>
-    </div>
+      <h3>Бизнес-процесс обработки транзакции</h3>
+      <div class="panel">
+        1. Пользователь выбирает книги и переходит в checkout.<br />
+        2. Система показывает доступные методы оплаты.<br />
+        3. После выбора метода Order Service вызывает Payment Gateway Manager.<br />
+        4. Менеджер маршрутизирует запрос в нужный адаптер: Stripe / PayPal / ЮKassa.<br />
+        5. Провайдер создает платеж и возвращает payment session / client secret.<br />
+        6. Пользователь подтверждает оплату на стороне провайдера.<br />
+        7. Провайдер отправляет webhook о финальном статусе.<br />
+        8. Система обновляет заказ, запускает чек/уведомление и пишет событие в аналитику.
+      </div>
 
-    <div id="retro1" class="tab-content">
-        <h2>retrospective-1.md</h2>
-        <h3>Ретроспектива спринта 1</h3>
-        <p><strong>Что прошло хорошо:</strong> интерфейс PAL спроектирован за 2 дня, mock-адаптер готов раньше срока.</p>
-        <p><strong>Что можно улучшить:</strong> настройка CI/CD заняла больше времени из-за нехватки DevOps-ресурса.</p>
-        <p><strong>Action items:</strong> на следующий спринт увеличить аллокацию DevOps до 0.5 FTE, добавить в DoD проверку деплоя в staging.</p>
-    </div>
+      <div class="formula">
+        Ключевой принцип: webhook — источник правды по финальному статусу оплаты, потому что пользователь может не вернуться в браузере после завершения платежа.
+      </div>
+    </section>
 
-    <script>
-        function openTab(tabId) {
-            // Hide all contents
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            // Show selected content
-            document.getElementById(tabId).classList.add('active');
+    <section class="card">
+      <h2>3. Риски и решения</h2>
 
-            // Update tab buttons
-            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-            // Find the corresponding tab button (not perfectly mapped for all, but we can match by onclick)
-            const buttons = document.querySelectorAll('.tab');
-            buttons.forEach(btn => {
-                if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
-                    btn.classList.add('active');
-                }
-            });
-            // Also activate any matching file tree item highlight (optional)
+      <div>
+        <span class="risk-tag">Reactive approach — запрещён</span>
+        <span class="risk-tag">Risk Register — основной инструмент</span>
+        <span class="risk-tag">Agile Risk Backlog — в спринты</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Риск</th>
+            <th>Вероятность</th>
+            <th>Влияние</th>
+            <th>Митигация / решение</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stripe / PayPal закроют аккаунт из-за санкций</td>
+            <td>Средняя</td>
+            <td>Критичное</td>
+            <td>Юр. лицо в дружественной юрисдикции, слой абстракции, альтернатива через другой PSP</td>
+          </tr>
+          <tr>
+            <td>Bus-factor в команде</td>
+            <td>Высокая</td>
+            <td>Высокое</td>
+            <td>Парное программирование, ADR, shadow ownership, cross-skill ротация</td>
+          </tr>
+          <tr>
+            <td>Низкая конверсия 3DS / checkout</td>
+            <td>Средняя</td>
+            <td>Высокое</td>
+            <td>Hosted fields, A/B test checkout, аналитика drop-off, Apple/Google Pay</td>
+          </tr>
+          <tr>
+            <td>Рост chargeback rate</td>
+            <td>Низкая</td>
+            <td>Высокое</td>
+            <td>Radar / antifraud, refund policy, отдельный chargeback process</td>
+          </tr>
+          <tr>
+            <td>Потеря или дубли webhook-событий</td>
+            <td>Высокая</td>
+            <td>Среднее</td>
+            <td>Idempotency keys, retry queue, dead-letter queue, сверка статусов</td>
+          </tr>
+          <tr>
+            <td>Несоответствие 54-ФЗ</td>
+            <td>Высокая</td>
+            <td>Высокое</td>
+            <td>Фискализация через ЮKassa / ОФД, проверка legal scope на старте</td>
+          </tr>
+          <tr>
+            <td>Курсовые потери на FX</td>
+            <td>Высокая</td>
+            <td>Среднее</td>
+            <td>Settle в исходной валюте, прозрачная политика конвертации</td>
+          </tr>
+          <tr>
+            <td>Утечка платежных данных / API ключей</td>
+            <td>Низкая</td>
+            <td>Критичное</td>
+            <td>Hosted fields, vault, ротация ключей, ограничение доступов</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Agile Risk Backlog:</strong><br />
+        Technical spike по ЮKassa и фискализации — Sprint 1<br />
+        Idempotency + webhook retry queue — Sprint 2<br />
+        Checkout funnel analytics и A/B test — Sprint 5<br />
+        Monitoring dashboard и alerting — перед rollout
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Ключевые метрики мониторинга</h2>
+
+      <div class="grid-3">
+        <div class="panel">
+          <strong>Бизнес-метрики</strong><br />
+          Checkout Conversion Rate: <strong>58–63%</strong><br />
+          Доля зарубежных заказов: <strong>8–12% от GMV</strong><br />
+          GMV: <strong>+10–15% за квартал</strong>
+        </div>
+        <div class="panel">
+          <strong>Операционные метрики</strong><br />
+          Payment Success Rate: <strong>≥80%</strong><br />
+          Refund Rate: <strong>не более +0,5 п.п.</strong><br />
+          Chargeback Rate: <strong>&lt;1%</strong>
+        </div>
+        <div class="panel">
+          <strong>Технические метрики</strong><br />
+          Test coverage интеграций: <strong>≥80%</strong><br />
+          Code review SLA: <strong>&lt;24 часа</strong><br />
+          Bug Escape Rate: <strong>≤5%</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <strong>Цели через 3 месяца после релиза</strong><br />
+          Payment Success Rate — ≥80%<br />
+          Доля зарубежных заказов — 8–12% от GMV<br />
+          DAU — +5–7%<br />
+          AOV — +3–5%<br />
+          Cart Abandonment — снижение на 5–8 п.п.
+        </div>
+        <div class="panel">
+          <canvas id="metricsChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Демо-прототип оплаты</h2>
+      <div class="demo-box">
+        <p class="muted">Выбери шлюз, чтобы увидеть его роль в проекте.</p>
+
+        <div class="arch-row">
+          <button class="gateway-btn stripe" data-gateway="stripe">Stripe</button>
+          <button class="gateway-btn paypal" data-gateway="paypal">PayPal</button>
+          <button class="gateway-btn yookassa" data-gateway="yookassa">ЮKassa</button>
+        </div>
+
+        <div id="gatewayInfo" class="info-box"></div>
+
+        <button class="pay-button" id="demoPay">Оплатить 1 250 ₽ (демо)</button>
+        <div id="demoMessage" class="demo-message"></div>
+
+        <p class="small">
+          Демо показывает продуктовую идею и архитектуру платежного сценария, а не реальную эквайринговую интеграцию.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      PM portfolio demo • 5,7–6,5 млн ₽ • 11–12 недель • Stripe + PayPal + ЮKassa • Payment Gateway Manager
+    </footer>
+  </div>
+
+  <script>
+    const gatewayInfo = {
+      stripe: "Stripe — основной международный шлюз. Используется для международных карт, 3DS, Apple Pay / Google Pay. Оценка интеграции: 4–6 недель.",
+      paypal: "PayPal — второй международный канал. Нужен для пользователей, предпочитающих PayPal wallet. Оценка интеграции: 3–5 недель.",
+      yookassa: "ЮKassa — локальный шлюз для РФ. Закрывает карты РФ, СБП и фискализацию 54-ФЗ. Оценка интеграции: 2–4 недели."
+    };
+
+    const infoBox = document.getElementById("gatewayInfo");
+    document.querySelectorAll(".gateway-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-gateway");
+        infoBox.style.display = "block";
+        infoBox.textContent = gatewayInfo[type] || "Нет данных по выбранному шлюзу.";
+      });
+    });
+
+    document.getElementById("demoPay").addEventListener("click", () => {
+      const msg = document.getElementById("demoMessage");
+      msg.style.display = "block";
+      msg.style.background = "#fef3c7";
+      msg.innerHTML = "⏳ Имитируется платеж через Payment Gateway Manager...";
+
+      setTimeout(() => {
+        msg.style.background = "#def7ec";
+        msg.innerHTML = "✅ Демо-оплата успешно завершена. Webhook обработан, заказ переведен в статус Paid.";
+      }, 1400);
+
+      setTimeout(() => {
+        msg.style.display = "none";
+      }, 5000);
+    });
+
+    const ctx = document.getElementById("metricsChart");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Baseline", "После rollout", "Цель 3 мес."],
+        datasets: [{
+          label: "Checkout conversion %",
+          data: [52, 58, 63],
+          backgroundColor: ["#c7d8f7", "#7aa2ff", "#1e3a8a"],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 70,
+            ticks: {
+              callback: function(value) {
+                return value + "%";
+              }
+            }
+          }
         }
-    </script>
+      }
+    });
+  </script>
 </body>
 </html>
