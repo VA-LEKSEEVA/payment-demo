@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Платёжная интеграция – PM портфолио (Stripe, PayPal, Sberbank Pay)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            padding: 28px 32px;
+            margin-bottom: 32px;
+        }
+        h1 { font-size: 2.2rem; color: #1E3A8A; margin-bottom: 8px; }
+        h2 { color: #1E3A8A; border-left: 5px solid #667eea; padding-left: 16px; margin: 20px 0 16px 0; }
+        .badge {
+            background: #10B981; color: white; padding: 6px 14px; border-radius: 40px;
+            font-size: 0.8rem; display: inline-block; margin-bottom: 16px;
+        }
+        .grid-2, .grid-3 { display: flex; gap: 24px; flex-wrap: wrap; margin: 20px 0; }
+        .grid-2 > div, .grid-3 > div { flex: 1; min-width: 220px; background: #F9FAFB; border-radius: 24px; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #E5E7EB; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background: #EFF6FF; color: #1E3A8A; }
+        .arch-block {
+            background: #F3F4F6; border-radius: 20px; padding: 24px; text-align: center;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .arch-item { background: white; border-radius: 16px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .arrow { font-size: 28px; font-weight: bold; color: #6B7280; }
+        .gateway { cursor: pointer; transition: 0.2s; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 16px; padding: 12px; text-align: center; margin: 8px; display: inline-block; min-width: 140px; }
+        .gateway:hover { transform: translateY(-3px); opacity: 0.9; }
+        .pay-button { background: #10B981; color: white; border: none; padding: 12px 28px; border-radius: 40px; font-size: 1rem; cursor: pointer; margin: 20px 0 10px; }
+        .demo-message { background: #FEF3C7; padding: 12px; border-radius: 16px; display: none; margin-top: 15px; }
+        footer { text-align: center; color: white; margin-top: 30px; opacity: 0.8; }
+        @media (max-width: 700px) { .grid-2, .grid-3 { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <span class="badge">📌 PM портфолио – интеграция платежей</span>
+        <h1>Книжный интернет-магазин</h1>
+        <p>Stripe · PayPal · Sberbank Pay | Бюджет $22 577 · Срок 12 недель · Конверсия 58–63%</p>
+    </div>
+
+    <!-- 1. Бюджет и сроки -->
+    <div class="card">
+        <h2>💰 Бюджет проекта (bottom‑up estimate)</h2>
+        <table>
+            <thead><tr><th>Статья</th><th>Stripe</th><th>PayPal</th><th>Sberbank Pay</th><th>Итого (USD)</th></tr></thead>
+            <tbody>
+                <tr><td>Backend (часы/ставка $36)</td><td>60ч – $2160</td><td>50ч – $1800</td><td>80ч – $2880</td><td>$6840</td></tr>
+                <tr><td>Frontend ($30/ч)</td><td>24ч – $720</td><td>20ч – $600</td><td>36ч – $1080</td><td>$2400</td></tr>
+                <tr><td>QA ($22/ч)</td><td>30ч – $660</td><td>25ч – $550</td><td>45ч – $990</td><td>$2200</td></tr>
+                <tr><td>PM ($28/ч)</td><td>12ч – $336</td><td>10ч – $280</td><td>18ч – $504</td><td>$1120</td></tr>
+                <tr><td>DevOps ($25/ч)</td><td>6ч – $150</td><td>6ч – $150</td><td>8ч – $200</td><td>$500</td></tr>
+                <tr><td>Legal/onboarding ($45/ч)</td><td>6ч – $270</td><td>6ч – $270</td><td>20ч – $900</td><td>$1440</td></tr>
+                <tr style="background:#EFF6FF; font-weight:bold;"><td>Итого на шлюз</td><td>$4296</td><td>$3650</td><td>$6554</td><td>$14 500</td></tr>
+            </tbody>
+        </table>
+        <p><strong>➕ Общие работы:</strong> Discovery (40ч PM = $1120) + PAL foundation (backend 24ч, PM 16ч, DevOps 8ч = $1512) + Финальный регресс (backend 16ч, frontend 12ч, QA 32ч, PM 20ч, DevOps 12ч = $2500)<br>
+        ➕ Резерв 15% ($2945) → <strong>ИТОГО БЮДЖЕТ = $22 577</strong></p>
+        
+        <h2>⏱️ Сроки и время интеграции</h2>
+        <div class="grid-3">
+            <div><strong>Анализ+архитектура</strong><br>3 недели</div>
+            <div><strong>Stripe + PayPal (параллельно)</strong><br>разработка 3 нед, тесты 2 нед → 5 нед</div>
+            <div><strong>Sberbank Pay (вторая волна)</strong><br>разработка 3 нед + тесты 1 нед → 4 нед</div>
+        </div>
+        <p><strong>Общий срок проекта:</strong> 12 недель<br>
+        <strong>Время интеграции на шлюз:</strong> Stripe 4–5 недель, PayPal 4–4.5 недели, Sberbank Pay 6–7 недель.</p>
+        
+        <h2>📈 Конверсия и обслуживание</h2>
+        <p>Базовая конверсия checkout: 52% → после новых методов: <strong>58–63%</strong> (возврат 600–1100 пользователей из 10 000).<br>
+        <strong>Затраты на обслуживание (мес):</strong> Stripe $288 + PayPal $252 + Sberbank $382 = <strong>$922/мес</strong>.</p>
+    </div>
+
+    <!-- 2. Архитектура PAL -->
+    <div class="card">
+        <h2>🏗️ Архитектура – Payment Abstraction Layer (PAL)</h2>
+        <div class="arch-block">
+            <div class="arch-item">🖥️ Клиент (браузер) / Checkout</div>
+            <div class="arrow">▼</div>
+            <div class="arch-item">🧠 Backend магазина (OMS)</div>
+            <div class="arrow">▼</div>
+            <div class="arch-item" style="background:#E9D5FF;"><strong>Payment Abstraction Layer (PAL)</strong><br>unified API: /charge, /refund, /status</div>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <div class="gateway" data-gateway="stripe">Stripe Adapter</div>
+                <div class="gateway" data-gateway="paypal">PayPal Adapter</div>
+                <div class="gateway" data-gateway="sber">Sberbank Pay Adapter</div>
+            </div>
+            <div class="arrow">▼</div>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <div>Stripe API</div><div>PayPal API</div><div>Sberbank API</div>
+            </div>
+            <div class="arch-item">📡 Webhook Handler + Очередь (Redis)</div>
+        </div>
+        <p><strong>Обоснование выбора PAL:</strong> единая точка управления, масштабируемость, упрощённая поддержка, безопасность (токенизация через шлюзы).</p>
+        
+        <h2>🔄 Бизнес-процесс (Stripe)</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; background:#F9FAFB; border-radius:20px; padding:16px;">
+            <div>1. Выбор книг → checkout</div> <div>→</div>
+            <div>2. Выбор Stripe</div> <div>→</div>
+            <div>3. Создание PaymentIntent через PAL</div> <div>→</div>
+            <div>4. Stripe.js (токенизация)</div> <div>→</div>
+            <div>5. Подтверждение оплаты (3DS)</div> <div>→</div>
+            <div>6. Webhook succeeded → обновление заказа</div> <div>→</div>
+            <div>7. Email/аналитика</div>
+        </div>
+    </div>
+
+    <!-- 3. Риски -->
+    <div class="card">
+        <h2>⚠️ Управление рисками (10 ключевых рисков)</h2>
+        <table>
+            <thead><tr><th>ID</th><th>Риск</th><th>Вероятность/Влияние</th><th>Митигация</th></tr></thead>
+            <tbody>
+                <tr><td>R1</td><td>Разные API и статусы</td><td>High/High</td><td>PAL + unified status map (Pending/Succeeded/Failed/Refunded)</td></tr>
+                <tr><td>R2</td><td>Двойные списания</td><td>Medium/Critical</td><td>Idempotency key, проверка статуса перед повтором</td></tr>
+                <tr><td>R3</td><td>Потеря webhook</td><td>Medium/High</td><td>Очередь, retry, reconciliation job</td></tr>
+                <tr><td>R4</td><td>Сложность локального шлюза</td><td>High/High</td><td>Sberbank второй волной, буфер 2 нед, технический spike</td></tr>
+                <tr><td>R5</td><td>Задержка merchant onboarding</td><td>Medium/High</td><td>Параллельный юридический трек с 1-й недели</td></tr>
+                <tr><td>R6</td><td>Низкая конверсия после релиза</td><td>Medium/Medium</td><td>Аналитика drop-off, быстрые итерации checkout</td></tr>
+                <tr><td>R7</td><td>Высокая стоимость поддержки</td><td>Medium/Medium</td><td>Централизация через PAL, единый мониторинг</td></tr>
+                <tr><td>R8</td><td>Ошибки refund/cancel</td><td>Medium/High</td><td>Refund-тесты, ручная сверка первых недель</td></tr>
+                <tr><td>R9</td><td>Утечка API-ключей</td><td>Low/Critical</td><td>Secrets Manager (Vault), ротация, ограничение доступов</td></tr>
+                <tr><td>R10</td><td>Отсутствие мониторинга</td><td>High/Medium</td><td>Grafana дашборд, алерты по success rate и webhook failures</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 4. KPIs и интерактив -->
+    <div class="card">
+        <h2>📊 Ключевые метрики мониторинга</h2>
+        <div class="grid-2">
+            <div><strong>Бизнес KPIs</strong><br>- Checkout Conversion: 58–63%<br>- Payment Success Rate >97%<br>- Adoption новых методов 20–35%</div>
+            <div><strong>Технические KPIs</strong><br>- Uptime >99.9%<br>- API p95 <1.5 сек<br>- Webhook Delivery >99%<br>- Duplicate транзакций = 0</div>
+            <div><strong>Финансовые KPIs</strong><br>- ROI >200% за 12 мес<br>- Payback <6 мес<br>- Стоимость поддержки <$922/мес</div>
+        </div>
+        
+        <h2>💸 Демо-прототип оплаты (симуляция)</h2>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin:15px 0; justify-content:center;">
+            <button class="gateway" data-gateway="stripe" style="background:#635bff;">Stripe (карта)</button>
+            <button class="gateway" data-gateway="paypal" style="background:#0070ba;">PayPal</button>
+            <button class="gateway" data-gateway="sber" style="background:#004e9e;">Sberbank Pay</button>
+        </div>
+        <button class="pay-button" id="demoPay">💳 Оплатить 1 250 ₽ (демо)</button>
+        <div id="demoMessage" class="demo-message"></div>
+        <p style="font-size:0.8rem; color:#6B7280;">*Нажмите на любой шлюз выше, чтобы увидеть комиссию. Кнопка «Оплатить» имитирует процесс.</p>
+    </div>
+    <footer>PM портфолио – бюджет $22 577 | срок 12 недель | конверсия 58–63% | архитектура PAL | Риски митигированы</footer>
+</div>
+<script>
+    const commission = {
+        stripe: "Stripe: комиссия 1.4% + €0.25, время интеграции 4–5 нед, отличная документация",
+        paypal: "PayPal: комиссия 2.9% + $0.30, 4–4.5 нед интеграции, покрытие 100+ валют",
+        sber: "Sberbank Pay: комиссия 1.2–1.8% + ₽5, сложность выше (4/5), интеграция 6–7 нед, обязателен для РФ"
+    };
+    document.querySelectorAll('.gateway').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            let type = btn.getAttribute('data-gateway');
+            alert(commission[type] || 'Доп. информация: локальный шлюз требует больше организационных усилий');
+        });
+    });
+    document.getElementById('demoPay').addEventListener('click', () => {
+        const msgDiv = document.getElementById('demoMessage');
+        msgDiv.style.display = 'block';
+        msgDiv.innerHTML = '⏳ Обработка платежа...';
+        msgDiv.style.background = '#FEF3C7';
+        setTimeout(() => {
+            msgDiv.innerHTML = '✅ Оплата успешно завершена (демо). Заказ передан в обработку.';
+            msgDiv.style.background = '#D1FAE5';
+            setTimeout(() => msgDiv.style.display = 'none', 4000);
+        }, 1500);
+    });
+</script>
+</body>
+</html>
