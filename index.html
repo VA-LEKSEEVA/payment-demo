@@ -1,898 +1,302 @@
 <!DOCTYPE html>
-
-<html lang="ru">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=1440">
-<title>BookShop — Прототип оплаты</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-–navy: #1E3A8A;
-–navy-dark: #142761;
-–navy-light: #EEF2FF;
-–green: #10B981;
-–green-light: #D1FAE5;
-–red: #EF4444;
-–red-light: #FEE2E2;
-–stripe: #635BFF;
-–paypal: #003087;
-–sber: #21A038;
-–bg: #F9FAFB;
-–white: #FFFFFF;
-–g50: #F9FAFB;
-–g100: #F3F4F6;
-–g200: #E5E7EB;
-–g400: #9CA3AF;
-–g600: #6B7280;
-–g800: #1F2937;
-–shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
-–shadow: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
-–shadow-lg: 0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
-–radius: 12px;
-–font-display: ‘Playfair Display’, Georgia, serif;
-–font-body: ‘DM Sans’, system-ui, sans-serif;
-}
-
-body { font-family: var(–font-body); background: var(–bg); color: var(–g800); min-height: 100vh; }
-
-/* ── SCREENS ── */
-.screen { display: none; min-height: 100vh; flex-direction: column; }
-.screen.active { display: flex; }
-
-/* ── NAV ── */
-nav {
-background: var(–white);
-border-bottom: 1px solid var(–g200);
-padding: 0 80px;
-height: 64px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-position: sticky;
-top: 0;
-z-index: 100;
-box-shadow: var(–shadow-sm);
-}
-.logo { font-family: var(–font-display); font-size: 22px; color: var(–navy); letter-spacing: -0.3px; }
-.logo span { color: var(–g400); font-family: var(–font-body); font-size: 14px; font-weight: 400; margin-left: 16px; }
-.nav-links { display: flex; gap: 24px; align-items: center; }
-.nav-links a { color: var(–g600); font-size: 14px; text-decoration: none; }
-.nav-links a:hover { color: var(–navy); }
-
-/* ── STEP BAR ── */
-.steps-wrapper { background: var(–white); border-bottom: 1px solid var(–g200); padding: 20px 0; }
-.steps {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 0;
-max-width: 640px;
-margin: 0 auto;
-}
-.step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; }
-.step-circle {
-width: 32px; height: 32px; border-radius: 50%;
-display: flex; align-items: center; justify-content: center;
-font-size: 13px; font-weight: 600;
-background: var(–g200); color: var(–g400);
-transition: all .3s ease;
-z-index: 1;
-}
-.step.done .step-circle { background: var(–navy); color: white; }
-.step.active .step-circle { background: var(–navy); color: white; box-shadow: 0 0 0 4px var(–navy-light); }
-.step-label { font-size: 11px; color: var(–g400); font-weight: 400; white-space: nowrap; }
-.step.active .step-label { color: var(–navy); font-weight: 600; }
-.step.done .step-label { color: var(–g600); }
-.step::before {
-content: ‘’;
-position: absolute;
-top: 16px; right: 50%;
-width: 100%; height: 2px;
-background: var(–g200);
-z-index: 0;
-}
-.step:first-child::before { display: none; }
-.step.done::before, .step.active::before { background: var(–navy); }
-
-/* ── MAIN CONTENT ── */
-.main { flex: 1; padding: 48px 80px; max-width: 1440px; margin: 0 auto; width: 100%; }
-.page-title { font-family: var(–font-display); font-size: 32px; color: var(–g800); margin-bottom: 6px; }
-.page-subtitle { color: var(–g400); font-size: 15px; margin-bottom: 36px; }
-
-/* ── CARD ── */
-.card {
-background: var(–white);
-border-radius: var(–radius);
-box-shadow: var(–shadow);
-padding: 28px;
-}
-
-/* ── CART LAYOUT ── */
-.cart-layout { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; }
-
-/* ── BOOK ITEM ── */
-.book-item {
-display: flex;
-align-items: center;
-gap: 20px;
-padding: 20px 24px;
-background: var(–white);
-border-radius: var(–radius);
-box-shadow: var(–shadow);
-margin-bottom: 12px;
-transition: transform .15s, box-shadow .15s;
-}
-.book-item:hover { transform: translateY(-1px); box-shadow: var(–shadow-lg); }
-.book-cover {
-width: 64px; height: 88px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-font-family: var(–font-display); font-size: 18px; color: white; font-weight: 600;
-flex-shrink: 0;
-box-shadow: 2px 4px 12px rgba(0,0,0,.2);
-}
-.book-info { flex: 1; }
-.book-title { font-weight: 600; font-size: 15px; color: var(–g800); margin-bottom: 3px; }
-.book-author { font-size: 13px; color: var(–g400); margin-bottom: 6px; }
-.book-price { font-size: 15px; font-weight: 600; color: var(–navy); }
-.qty-box {
-display: flex; align-items: center; gap: 12px;
-background: var(–g50); border-radius: 8px; padding: 6px 14px;
-border: 1px solid var(–g200);
-}
-.qty-btn {
-background: none; border: none; cursor: pointer;
-font-size: 18px; color: var(–g600); width: 20px; height: 20px;
-display: flex; align-items: center; justify-content: center;
-border-radius: 4px; transition: background .15s;
-}
-.qty-btn:hover { background: var(–g200); }
-.qty-val { font-size: 14px; font-weight: 600; color: var(–g800); min-width: 16px; text-align: center; }
-.remove-btn { background: none; border: none; cursor: pointer; color: var(–g400); font-size: 18px; padding: 4px; border-radius: 6px; transition: color .15s; }
-.remove-btn:hover { color: var(–red); }
-
-/* ── SUMMARY ── */
-.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; color: var(–g600); }
-.summary-row.total { padding-top: 16px; margin-top: 8px; border-top: 1px solid var(–g200); }
-.summary-row.total .label { font-size: 16px; font-weight: 600; color: var(–g800); }
-.summary-row.total .value { font-size: 22px; font-weight: 700; color: var(–navy); font-family: var(–font-display); }
-.summary-row .discount { color: var(–green); font-weight: 600; }
-
-/* ── BUTTONS ── */
-.btn-primary {
-width: 100%; padding: 14px;
-background: var(–navy); color: white;
-border: none; border-radius: 10px;
-font-family: var(–font-body); font-size: 15px; font-weight: 600;
-cursor: pointer; transition: all .2s;
-display: flex; align-items: center; justify-content: center; gap: 8px;
-margin-top: 20px;
-}
-.btn-primary:hover { background: var(–navy-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(30,58,138,.3); }
-.btn-primary:active { transform: translateY(0); }
-.btn-primary:disabled { background: var(–g200); color: var(–g400); cursor: not-allowed; transform: none; box-shadow: none; }
-.btn-secondary {
-width: 100%; padding: 13px;
-background: transparent; color: var(–navy);
-border: 1.5px solid var(–navy); border-radius: 10px;
-font-family: var(–font-body); font-size: 15px; font-weight: 600;
-cursor: pointer; transition: all .2s; margin-top: 12px;
-}
-.btn-secondary:hover { background: var(–navy-light); }
-.btn-back { background: none; border: none; color: var(–g600); font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0; font-family: var(–font-body); margin-bottom: 24px; }
-.btn-back:hover { color: var(–navy); }
-
-/* ── PAYMENT METHODS ── */
-.methods-grid { display: flex; flex-direction: column; gap: 16px; max-width: 700px; margin: 0 auto; }
-.method-card {
-display: flex; align-items: center; gap: 20px; padding: 20px 24px;
-background: var(–white); border-radius: var(–radius);
-border: 2px solid var(–g200); cursor: pointer;
-transition: all .2s; position: relative; overflow: hidden;
-box-shadow: var(–shadow-sm);
-}
-.method-card:hover { border-color: var(–navy); box-shadow: var(–shadow); }
-.method-card.selected { border-color: var(–navy); background: var(–navy-light); box-shadow: 0 0 0 4px rgba(30,58,138,.08); }
-.method-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 12px 0 0 12px; }
-.method-icon { font-size: 32px; width: 48px; text-align: center; }
-.method-info { flex: 1; }
-.method-name { font-size: 17px; font-weight: 600; color: var(–g800); margin-bottom: 3px; }
-.method-sub { font-size: 13px; color: var(–g600); margin-bottom: 2px; }
-.method-fee { font-size: 12px; color: var(–g400); }
-.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(–g200); background: var(–white); display: flex; align-items: center; justify-content: center; transition: all .2s; }
-.method-card.selected .radio { border-color: var(–navy); background: var(–navy); }
-.radio-dot { width: 8px; height: 8px; border-radius: 50%; background: white; display: none; }
-.method-card.selected .radio-dot { display: block; }
-
-/* ── FORM ── */
-.form-layout { display: grid; grid-template-columns: 1fr 280px; gap: 28px; align-items: start; max-width: 1000px; }
-.form-group { margin-bottom: 20px; }
-.form-group label { display: block; font-size: 13px; font-weight: 500; color: var(–g600); margin-bottom: 7px; }
-.form-input {
-width: 100%; padding: 13px 16px;
-background: var(–g50); border: 1.5px solid var(–g200);
-border-radius: 9px; font-family: var(–font-body); font-size: 15px;
-color: var(–g800); transition: border-color .2s, box-shadow .2s;
-outline: none;
-}
-.form-input:focus { border-color: var(–navy); box-shadow: 0 0 0 3px rgba(30,58,138,.1); background: var(–white); }
-.form-input.error { border-color: var(–red); }
-.form-input::placeholder { color: var(–g400); }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.stripe-badge {
-display: inline-flex; align-items: center; gap: 5px;
-background: var(–stripe); color: white; font-size: 11px; font-weight: 600;
-padding: 4px 10px; border-radius: 20px; float: right;
-}
-.form-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.form-card-title { font-size: 17px; font-weight: 600; color: var(–g800); }
-
-/* ── AMOUNT ROW ── */
-.amount-row {
-display: flex; justify-content: space-between; align-items: center;
-padding: 16px 0; border-top: 1px solid var(–g200); margin-top: 8px;
-}
-.amount-label { font-size: 14px; color: var(–g600); }
-.amount-value { font-size: 22px; font-weight: 700; color: var(–g800); font-family: var(–font-display); }
-.amount-fee { font-size: 12px; color: var(–g400); margin-top: 2px; text-align: right; }
-
-/* ── ERROR ALERT ── */
-.alert-error {
-background: var(–red-light); border: 1px solid #FECACA;
-border-radius: 9px; padding: 13px 16px;
-font-size: 13px; color: var(–red);
-display: flex; align-items: center; gap: 8px;
-margin-top: 12px;
-animation: slideIn .3s ease;
-}
-.alert-success {
-background: var(–green-light); border: 1px solid #A7F3D0;
-border-radius: 9px; padding: 13px 16px;
-font-size: 13px; color: #065F46;
-display: flex; align-items: center; gap: 8px;
-margin-top: 12px;
-}
-@keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
-
-/* ── SECURITY NOTE ── */
-.security-note { font-size: 12px; color: var(–g400); display: flex; align-items: center; gap: 6px; margin-top: 12px; }
-
-/* ── REDIRECT BOX ── */
-.redirect-wrapper { display: flex; align-items: center; justify-content: center; flex: 1; padding: 60px; }
-.redirect-box { max-width: 520px; width: 100%; }
-.redirect-header {
-border-radius: 16px 16px 0 0; padding: 28px 40px;
-display: flex; align-items: center; justify-content: center; gap: 12px;
-color: white; font-size: 20px; font-weight: 600;
-}
-.redirect-body { background: var(–white); border-radius: 0 0 16px 16px; padding: 32px 40px; box-shadow: var(–shadow-lg); }
-.redirect-body p { color: var(–g600); font-size: 15px; line-height: 1.6; text-align: center; margin-bottom: 20px; }
-.redirect-amount { display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(–g200); border-bottom: 1px solid var(–g200); margin-bottom: 24px; }
-.redirect-amount span:first-child { color: var(–g600); font-size: 14px; }
-.redirect-amount span:last-child { font-size: 18px; font-weight: 700; color: var(–g800); font-family: var(–font-display); }
-.redirect-note { font-size: 12px; color: var(–g400); text-align: center; margin-top: 12px; }
-.redirect-back { text-align: center; margin-top: 20px; }
-.redirect-back button { background: none; border: none; color: var(–g400); font-size: 14px; cursor: pointer; font-family: var(–font-body); }
-.redirect-back button:hover { color: var(–navy); }
-
-/* ── RESULT ── */
-.result-wrapper { display: flex; align-items: center; justify-content: center; flex: 1; padding: 60px; }
-.result-box { max-width: 520px; width: 100%; background: var(–white); border-radius: 20px; box-shadow: var(–shadow-lg); padding: 48px 40px; text-align: center; }
-.result-icon {
-width: 88px; height: 88px; border-radius: 50%;
-display: flex; align-items: center; justify-content: center;
-font-size: 40px; margin: 0 auto 24px;
-animation: pop .4s cubic-bezier(.175,.885,.32,1.275);
-}
-@keyframes pop { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }
-.result-icon.success { background: var(–green-light); color: var(–green); }
-.result-icon.error { background: var(–red-light); color: var(–red); }
-.result-title { font-family: var(–font-display); font-size: 28px; font-weight: 700; margin-bottom: 8px; }
-.result-subtitle { color: var(–g600); font-size: 15px; margin-bottom: 28px; }
-.result-details { background: var(–g50); border-radius: 10px; padding: 20px; text-align: left; margin-bottom: 24px; }
-.result-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(–g200); }
-.result-row:last-child { border-bottom: none; }
-.result-row .k { color: var(–g600); }
-.result-row .v { font-weight: 500; color: var(–g800); }
-.result-email { font-size: 13px; color: var(–g400); margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
-.dot { position: absolute; border-radius: 50%; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
-
-/* ── ERROR TIPS ── */
-.error-tips { text-align: left; background: var(–g50); border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; }
-.error-tips h4 { font-size: 14px; font-weight: 600; color: var(–g800); margin-bottom: 8px; }
-.error-tips li { font-size: 13px; color: var(–g600); margin-bottom: 4px; list-style: none; padding-left: 4px; }
-.error-code { background: var(–red-light); border-radius: 8px; padding: 10px 16px; font-size: 12px; color: var(–red); font-family: monospace; margin-bottom: 20px; text-align: left; }
-.btn-row { display: flex; gap: 12px; }
-.btn-row .btn-primary { margin-top: 0; }
-.btn-row .btn-secondary { margin-top: 0; }
-
-/* ── LOADING OVERLAY ── */
-.loading-overlay {
-position: fixed; inset: 0; background: rgba(255,255,255,.85);
-display: flex; align-items: center; justify-content: center;
-z-index: 200; backdrop-filter: blur(4px);
-display: none;
-}
-.loading-overlay.show { display: flex; }
-.spinner { width: 48px; height: 48px; border: 3px solid var(–g200); border-top-color: var(–navy); border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.loading-text { text-align: center; margin-top: 16px; color: var(–g600); font-size: 15px; }
-
-/* ── MISC ── */
-.center-wrap { max-width: 700px; margin: 0 auto; }
-.trust-note { text-align: center; color: var(–g400); font-size: 13px; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Gateways Integration – Demo Repository</title>
+    <style>
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.5;
+            margin: 40px;
+            color: #1f1f1f;
+            background: #fafbfc;
+        }
+        h1, h2, h3 {
+            color: #0f2742;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 28px; border-bottom: 2px solid #d7dde5; padding-bottom: 8px; }
+        h2 { font-size: 22px; border-bottom: 1px solid #d7dde5; padding-bottom: 4px; }
+        h3 { font-size: 18px; }
+        .repo-header {
+            background: #eef3f8;
+            border: 1px solid #c7cdd6;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .file-tree {
+            background: #fff;
+            border: 1px solid #d6dde6;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-family: monospace;
+            line-height: 1.8;
+        }
+        .file-tree .dir { color: #0f2742; font-weight: bold; }
+        .file-tree .file { color: #1f1f1f; cursor: pointer; }
+        .file-tree .file:hover { text-decoration: underline; color: #0f2742; }
+        .tab-content {
+            background: #fff;
+            border: 1px solid #d6dde6;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        .tab-content.active { display: block; }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        .tab {
+            background: #eef3f8;
+            border: 1px solid #c7cdd6;
+            padding: 8px 18px;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .tab.active {
+            background: #fff;
+            border-bottom-color: #fff;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #c7cdd6;
+            padding: 8px;
+            vertical-align: top;
+        }
+        th { background: #eef3f8; text-align: left; }
+        .note, .warning, .decision {
+            padding: 10px 12px;
+            margin: 12px 0;
+            border-left: 4px solid;
+        }
+        .note { background: #f7f9fc; border-color: #6b88a8; }
+        .warning { background: #fff7ec; border-color: #d28f2d; }
+        .decision { background: #eef8f0; border-color: #5c9a69; }
+        pre {
+            background: #f4f6f8;
+            border: 1px solid #d6dde6;
+            padding: 12px;
+            white-space: pre-wrap;
+            font-size: 12px;
+        }
+        a { color: #0f67a1; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
 </head>
 <body>
-
-<!-- Loading overlay -->
-
-<div class="loading-overlay" id="loadingOverlay">
-  <div style="text-align:center">
-    <div class="spinner"></div>
-    <div class="loading-text" id="loadingText">Обрабатываем платёж…</div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     SCREEN 1 — CART
-════════════════════════════════════════════════════ -->
-
-<div class="screen active" id="s1">
-  <nav>
-    <div class="logo">📚 BookShop <span>Книги по разработке</span></div>
-    <div class="nav-links">
-      <a href="#">Каталог</a>
-      <a href="#">Помощь</a>
-      <a href="#" style="color:var(--navy);font-weight:600">Корзина (4)</a>
+    <div class="repo-header">
+        <h1>📦 payment-gateways-integration</h1>
+        <p><strong>Public repository</strong> – демонстрация навыков Project / Product Management</p>
+        <p>Проект: интеграция трёх платёжных шлюзов (Stripe, PayPal, ЮKassa) для книжного интернет-магазина через единый Payment Abstraction Layer.</p>
+        <p><strong>Цель:</strong> рост Payment Success Rate до 80%+ и появление выручки от международной аудитории.</p>
+        <p><strong>Бюджет:</strong> 5.7 – 6.5 млн ₽ | <strong>Срок:</strong> 11-12 недель</p>
     </div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step active"><div class="step-circle">1</div><div class="step-label">Корзина</div></div>
-      <div class="step"><div class="step-circle">2</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
+
+    <div class="file-tree">
+        <div class="dir">📁 payment-gateways-integration/</div>
+        <div style="padding-left: 20px;">
+            <div class="file" onclick="openTab('readme')">📄 README.md</div>
+            <div class="dir">📁 docs/</div>
+            <div style="padding-left: 20px;">
+                <div class="file" onclick="openTab('business-case')">📄 01-business-case.md</div>
+                <div class="file" onclick="openTab('architecture')">📄 02-architecture.md</div>
+                <div class="file" onclick="openTab('roadmap')">📄 03-roadmap.md</div>
+                <div class="file" onclick="openTab('budget')">📄 04-budget.md</div>
+                <div class="file" onclick="openTab('metrics')">📄 05-metrics.md</div>
+                <div class="file" onclick="openTab('risks')">📄 06-risks.md</div>
+                <div class="file" onclick="openTab('abtest')">📄 07-abtest-plan.md</div>
+            </div>
+            <div class="dir">📁 sprint-artifacts/</div>
+            <div style="padding-left: 20px;">
+                <div class="file" onclick="openTab('sprint1')">📄 sprint-1-goals.md</div>
+                <div class="file" onclick="openTab('retro1')">📄 retrospective-1.md</div>
+            </div>
+            <div class="dir">📁 templates/</div>
+            <div style="padding-left: 20px;">
+                <div class="file" onclick="alert('Шаблон ADR: заголовок, контекст, решение, последствия, статус.')">📄 decision-record.md</div>
+                <div class="file" onclick="alert('Шаблон реестра рисков: ID, описание, вероятность, влияние, триггер, упреждение, реакция.')">📄 risk-register.md</div>
+            </div>
+        </div>
     </div>
-  </div>
-  <div class="main">
-    <h1 class="page-title">Ваша корзина</h1>
-    <p class="page-subtitle">4 товара выбрано</p>
-    <div class="cart-layout">
-      <div>
-        <div class="book-item">
-          <div class="book-cover" style="background:linear-gradient(135deg,#1E3A8A,#3B5FD9)">CC</div>
-          <div class="book-info">
-            <div class="book-title">Clean Code</div>
-            <div class="book-author">Robert C. Martin</div>
-            <div class="book-price">590 ₽</div>
-          </div>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
-            <span class="qty-val">1</span>
-            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
-          </div>
-          <button class="remove-btn">✕</button>
-        </div>
-        <div class="book-item">
-          <div class="book-cover" style="background:linear-gradient(135deg,#635BFF,#9D97FF)">PP</div>
-          <div class="book-info">
-            <div class="book-title">The Pragmatic Programmer</div>
-            <div class="book-author">David Thomas, Andrew Hunt</div>
-            <div class="book-price">720 ₽</div>
-          </div>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
-            <span class="qty-val">2</span>
-            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
-          </div>
-          <button class="remove-btn">✕</button>
-        </div>
-        <div class="book-item">
-          <div class="book-cover" style="background:linear-gradient(135deg,#21A038,#52C97A)">DD</div>
-          <div class="book-info">
-            <div class="book-title">Designing Data-Intensive Applications</div>
-            <div class="book-author">Martin Kleppmann</div>
-            <div class="book-price">890 ₽</div>
-          </div>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
-            <span class="qty-val">1</span>
-            <button class="qty-btn" onclick="changeQty(this,1)">+</button>
-          </div>
-          <button class="remove-btn">✕</button>
-        </div>
-      </div>
-      <div class="card" style="position:sticky;top:80px">
-        <div style="font-size:17px;font-weight:600;color:var(--g800);margin-bottom:16px">Итого</div>
-        <div class="summary-row"><span>Книги (4 шт.)</span><span>2 790 ₽</span></div>
-        <div class="summary-row"><span>Доставка</span><span>Бесплатно</span></div>
-        <div class="summary-row"><span>Скидка 5%</span><span class="discount">−100 ₽</span></div>
-        <div class="summary-row total"><span class="label">К оплате</span><span class="value">2 690 ₽</span></div>
-        <button class="btn-primary" onclick="goTo('s2')">Перейти к оплате &rarr;</button>
-        <p style="font-size:12px;color:var(--g400);text-align:center;margin-top:12px">🔒 Безопасная оплата SSL</p>
-      </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="openTab('readme')">README</div>
+        <div class="tab" onclick="openTab('business-case')">Business Case</div>
+        <div class="tab" onclick="openTab('architecture')">Architecture</div>
+        <div class="tab" onclick="openTab('roadmap')">Roadmap</div>
+        <div class="tab" onclick="openTab('budget')">Budget</div>
+        <div class="tab" onclick="openTab('metrics')">Metrics</div>
+        <div class="tab" onclick="openTab('risks')">Risks</div>
+        <div class="tab" onclick="openTab('abtest')">A/B Test</div>
+        <div class="tab" onclick="openTab('sprint1')">Sprint-1</div>
+        <div class="tab" onclick="openTab('retro1')">Retro-1</div>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 2 — PAYMENT METHOD
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s2">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Корзина</div></div>
-      <div class="step active"><div class="step-circle">2</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
+    <!-- Tab contents -->
+    <div id="readme" class="tab-content active">
+        <h2>README.md</h2>
+        <p><strong>Project:</strong> Интеграция платёжных шлюзов для BookWorld</p>
+        <p>Книжный интернет-магазин расширяет способы оплаты, чтобы принимать карты зарубежных банков (Stripe), кошельки PayPal и локальные платежи РФ (ЮKassa). Репозиторий содержит полный набор управленческих артефактов, созданных в рамках тестового задания на позицию Project/Product Manager.</p>
+        <h3>📂 Что внутри</h3>
+        <ul>
+            <li><strong>docs/</strong> – бизнес-кейс, архитектурное решение, дорожная карта, бюджет, метрики, риски, план A/B-теста.</li>
+            <li><strong>sprint-artifacts/</strong> – пример целей первого спринта и ретроспективы.</li>
+            <li><strong>templates/</strong> – шаблоны ADR и реестра рисков для повторного использования.</li>
+        </ul>
+        <p>Каждый документ демонстрирует сквозной процесс от бизнес-цели до операционного мониторинга.</p>
+        <div class="note">Этот репозиторий – демо-версия для собеседования. Реального кода нет, только проектная документация.</div>
     </div>
-  </div>
-  <div class="main">
-    <button class="btn-back" onclick="goTo('s1')">← Вернуться к корзине</button>
-    <h1 class="page-title">Выберите способ оплаты</h1>
-    <p class="page-subtitle">Все транзакции зашифрованы по стандарту TLS 1.3</p>
-    <div class="center-wrap">
-      <div class="methods-grid">
-        <div class="method-card selected" onclick="selectMethod(this,'stripe')" data-method="stripe">
-          <div class="method-accent" style="background:var(--stripe)"></div>
-          <div class="method-icon">💳</div>
-          <div class="method-info">
-            <div class="method-name">Stripe</div>
-            <div class="method-sub">Банковская карта (Visa / Mastercard / Мир)</div>
-            <div class="method-fee">Комиссия: 1.4% + €0.25</div>
-          </div>
-          <div class="radio"><div class="radio-dot"></div></div>
-        </div>
-        <div class="method-card" onclick="selectMethod(this,'paypal')" data-method="paypal">
-          <div class="method-accent" style="background:var(--paypal)"></div>
-          <div class="method-icon">🅿️</div>
-          <div class="method-info">
-            <div class="method-name">PayPal</div>
-            <div class="method-sub">Оплата через PayPal (редирект на сайт PayPal)</div>
-            <div class="method-fee">Комиссия: 2.9% + $0.30</div>
-          </div>
-          <div class="radio"><div class="radio-dot"></div></div>
-        </div>
-        <div class="method-card" onclick="selectMethod(this,'sber')" data-method="sber">
-          <div class="method-accent" style="background:var(--sber)"></div>
-          <div class="method-icon">🟢</div>
-          <div class="method-info">
-            <div class="method-name">Sberbank Pay</div>
-            <div class="method-sub">Мир / СБП / СберБанк Онлайн</div>
-            <div class="method-fee">Комиссия: 1.2–1.8% + ₽5</div>
-          </div>
-          <div class="radio"><div class="radio-dot"></div></div>
-        </div>
-      </div>
-      <button class="btn-primary" id="continueBtn" onclick="continueToPayment()" style="margin-top:24px">
-        Продолжить &rarr;
-      </button>
-      <p class="trust-note">🔒&nbsp;Ваши данные надёжно защищены</p>
+
+    <div id="business-case" class="tab-content">
+        <h2>01-business-case.md</h2>
+        <h3>Бизнес-контекст</h3>
+        <p>Интернет-магазин книг принимает оплату только картами российских банков. Это блокирует зарубежную аудиторию (экспаты, студенты, релоканты), чьи карты не работают с текущим эквайрингом.</p>
+        <h3>Цель</h3>
+        <p>Расширить географию платежей за счёт международных шлюзов (Stripe, PayPal) и усилить локальный эквайринг (ЮKassa). Ожидаемый результат: рост Payment Success Rate (PSR) ≥80%, появление зарубежной выручки (8-12% GMV).</p>
+        <h3>Главный KPI</h3>
+        <p>Payment Success Rate (доля успешных оплат) и Monthly New Paying Users из-за рубежа.</p>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 3 — STRIPE FORM
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s3">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Корзина</div></div>
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step active"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
+    <div id="architecture" class="tab-content">
+        <h2>02-architecture.md (ADR)</h2>
+        <h3>Решение: Payment Abstraction Layer + Hosted Fields</h3>
+        <p>Мы строим единый внутренний сервис (Payment Gateway Manager) с адаптерами для Stripe, PayPal, ЮKassa. Интерфейс: <code>createPayment</code>, <code>capture</code>, <code>refund</code>, <code>getStatus</code>, <code>handleWebhook</code>.</p>
+        <p>На фронте используются hosted fields (Stripe Elements, PayPal Smart Buttons, ЮKassa Checkout) – данные карт не проходят через серверы магазина (PCI DSS compliance).</p>
+        <h3>Обоснование</h3>
+        <table>
+            <tr><th>Критерий</th><th>Прямые интеграции</th><th>PAL (выбрано)</th><th>Агрегатор</th></tr>
+            <tr><td>Безопасность (PCI)</td><td>Высокий риск</td><td>✅ Вне PCI DSS</td><td>✅</td></tr>
+            <tr><td>Масштабируемость</td><td>Дублирование кода</td><td>✅ Добавление адаптера</td><td>Зависимость от вендора</td></tr>
+            <tr><td>Контроль над UX</td><td>Полный</td><td>✅ Гибкий routing</td><td>Ограничен</td></tr>
+            <tr><td>Стоимость изменений</td><td>Высокая</td><td>✅ Низкая</td><td>Средняя</td></tr>
+        </table>
+        <p>Схема движения платежа: <code>Пользователь → Checkout → Order Service → PAL → Stripe/PayPal/ЮKassa → Webhook → PAL → Order Update</code>.</p>
     </div>
-  </div>
-  <div class="main">
-    <button class="btn-back" onclick="goTo('s2')">← Изменить способ оплаты</button>
-    <h1 class="page-title">Оплата банковской картой</h1>
-    <p class="page-subtitle">Безопасно через Stripe — данные карты не хранятся на наших серверах</p>
-    <div class="form-layout">
-      <div class="card">
-        <div class="form-card-header">
-          <div class="form-card-title">Данные карты</div>
-          <div class="stripe-badge">🔒 Stripe.js</div>
-        </div>
-        <div class="form-group">
-          <label>Номер карты</label>
-          <input class="form-input" id="cardNum" type="text" placeholder="1234  5678  9012  3456" maxlength="19" oninput="formatCard(this)">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Срок действия</label>
-            <input class="form-input" id="cardExp" type="text" placeholder="ММ / ГГ" maxlength="7" oninput="formatExp(this)">
-          </div>
-          <div class="form-group">
-            <label>CVC / CVV</label>
-            <input class="form-input" id="cardCVC" type="text" placeholder="•••" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Имя держателя карты</label>
-          <input class="form-input" id="cardName" type="text" placeholder="IVAN PETROV" oninput="this.value=this.value.toUpperCase()">
-        </div>
-        <div class="amount-row">
-          <div><div class="amount-label">Итого к оплате</div><div class="amount-fee">включая комиссию Stripe 42 ₽</div></div>
-          <div style="text-align:right"><div class="amount-value">2 732 ₽</div></div>
-        </div>
-        <button class="btn-primary" onclick="submitStripe()">🔒&nbsp;&nbsp;Оплатить 2 732 ₽</button>
-        <div id="stripeError" class="alert-error" style="display:none">
-          ⚠️ Недостаточно средств на карте — попробуйте другую
-        </div>
-        <p class="security-note">🛡&nbsp;Данные карты зашифрованы Stripe.js и не касаются наших серверов (PCI DSS SAQ A)</p>
-      </div>
-      <div>
-        <div class="card">
-          <div style="font-size:15px;font-weight:600;color:var(--g800);margin-bottom:16px">Ваш заказ</div>
-          <div style="font-size:14px;color:var(--g600);padding:8px 0;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between"><span>Clean Code</span><span style="font-weight:500;color:var(--g800)">590 ₽</span></div>
-          <div style="font-size:14px;color:var(--g600);padding:8px 0;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between"><span>Pragmatic Programmer×2</span><span style="font-weight:500;color:var(--g800)">1 440 ₽</span></div>
-          <div style="font-size:14px;color:var(--g600);padding:8px 0;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between"><span>Data-Intensive App.</span><span style="font-weight:500;color:var(--g800)">890 ₽</span></div>
-          <div style="font-size:14px;color:var(--g600);padding:8px 0;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between"><span>Скидка</span><span style="color:var(--green);font-weight:600">−100 ₽</span></div>
-          <div style="padding:12px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600;color:var(--g800)">Итого</span><span style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--navy)">2 690 ₽</span></div>
-        </div>
-        <div class="card" style="margin-top:16px;padding:16px">
-          <div style="font-size:12px;color:var(--g600)">🔒 SSL шифрование<br>✅ PCI DSS Level 1<br>🛡 3D Secure поддержка</div>
-        </div>
-      </div>
+
+    <div id="roadmap" class="tab-content">
+        <h2>03-roadmap.md</h2>
+        <h3>Дорожная карта (6 этапов, 11-12 недель)</h3>
+        <table>
+            <tr><th>Этап</th><th>Название</th><th>Длительность</th><th>Gate-критерий</th></tr>
+            <tr><td>0</td><td>Discovery & Design</td><td>1 нед</td><td>PRD + ADR утверждены</td></tr>
+            <tr><td>1</td><td>Foundation (PAL)</td><td>2 нед</td><td>Тестовый платёж через mock проходит end-to-end</td></tr>
+            <tr><td>2</td><td>Local Wave (ЮKassa)</td><td>2 нед</td><td>ЮKassa на 10% трафика, PSR ≥75%</td></tr>
+            <tr><td>3</td><td>International Wave 1 (Stripe)</td><td>2-3 нед</td><td>Оплаты картами 5+ стран в стейдже</td></tr>
+            <tr><td>4</td><td>International Wave 2 (PayPal)</td><td>2 нед</td><td>PayPal end-to-end, ЮKassa 100% трафика</td></tr>
+            <tr><td>5</td><td>Validation & Rollout</td><td>2 нед</td><td>PSR ≥80%, A/B-тест пройден, раскатка на 100%</td></tr>
+        </table>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 4 — PAYPAL
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s4">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Корзина</div></div>
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step active"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
+    <div id="budget" class="tab-content">
+        <h2>04-budget.md</h2>
+        <h3>Модель расчёта</h3>
+        <p>Бюджет = Σ(чел.-недель × стоимость чел.-недели) + 15% резерв.</p>
+        <p>Средняя ставка: 100 000 ₽ / чел.-неделя (полная стоимость с налогами, рынок РФ 2026).</p>
+        <table>
+            <tr><th>Шлюз / компонент</th><th>Чел.-недели</th><th>Сумма, млн ₽</th></tr>
+            <tr><td>Слой абстракции</td><td>9</td><td>0.9</td></tr>
+            <tr><td>ЮKassa</td><td>12</td><td>1.2</td></tr>
+            <tr><td>Stripe</td><td>20</td><td>2.0</td></tr>
+            <tr><td>PayPal</td><td>16</td><td>1.6</td></tr>
+            <tr><td><strong>Итого без резерва</strong></td><td><strong>57</strong></td><td><strong>5.7</strong></td></tr>
+            <tr><td>Резерв 15%</td><td>-</td><td>0.855</td></tr>
+            <tr><td><strong>Итоговый бюджет</strong></td><td><strong>57</strong></td><td><strong>≈ 6.5 млн ₽</strong></td></tr>
+        </table>
+        <p>Операционные расходы (комиссии): 2-4% от GMV в зависимости от микса шлюзов.</p>
     </div>
-  </div>
-  <div class="redirect-wrapper">
-    <div class="redirect-box">
-      <div class="redirect-header" style="background:var(--paypal)">
-        🅿️&nbsp;&nbsp;PayPal
-      </div>
-      <div class="redirect-body">
-        <p>Вы будете перенаправлены на сайт PayPal для безопасного завершения оплаты. Ваши банковские данные обрабатываются напрямую PayPal.</p>
-        <div class="redirect-amount">
-          <span>Сумма к оплате</span>
-          <span>2 690 ₽</span>
-        </div>
-        <button class="btn-primary" style="margin-top:0" onclick="simulateRedirect('paypal')">Перейти на PayPal &rarr;</button>
-        <div class="redirect-note">Нажимая кнопку, вы соглашаетесь с условиями PayPal User Agreement</div>
-      </div>
-      <div class="redirect-back">
-        <button onclick="goTo('s2')">← Вернуться к выбору способа оплаты</button>
-      </div>
+
+    <div id="metrics" class="tab-content">
+        <h2>05-metrics.md (KPI)</h2>
+        <div class="decision"><strong>Целевые значения через 3 месяца после релиза</strong></div>
+        <table>
+            <tr><th>Категория</th><th>Метрика</th><th>Цель</th></tr>
+            <tr><td>Бизнес</td><td>Payment Success Rate</td><td>≥ 80%</td></tr>
+            <tr><td>Бизнес</td><td>Доля зарубежных заказов (от GMV)</td><td>8-12%</td></tr>
+            <tr><td>Бизнес</td><td>Конверсия checkout</td><td>рост с 55% до >65%</td></tr>
+            <tr><td>Операции</td><td>Refund Rate</td><td>не более +0.5 п.п.</td></tr>
+            <tr><td>Операции</td><td>Chargeback Rate</td><td>< 1%</td></tr>
+            <tr><td>Техника</td><td>Webhook Delivery Rate</td><td>> 99%</td></tr>
+            <tr><td>Техника</td><td>API p95 latency</td><td>< 800 мс</td></tr>
+            <tr><td>Delivery</td><td>Velocity (story points/sprint)</td><td>стабильный тренд</td></tr>
+        </table>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 5 — SBERBANK PAY
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s5">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Корзина</div></div>
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step active"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
+    <div id="risks" class="tab-content">
+        <h2>06-risks.md (реестр рисков)</h2>
+        <table>
+            <tr><th>ID</th><th>Риск</th><th>Вер-ть</th><th>Влияние</th><th>Митигация</th></tr>
+            <tr><td>R1</td><td>Санкции: Stripe/PayPal закроют аккаунт</td><td>Средняя</td><td>Критичное</td><td>Юрлицо в дружественной юрисдикции, запасной MoR (Paddle)</td></tr>
+            <tr><td>R2</td><td>Bus-factor (уход ведущего разработчика)</td><td>Высокая</td><td>Высокое</td><td>Парное программирование, shadow assignee, cross-skill ротация</td></tr>
+            <tr><td>R3</td><td>Потеря webhook-событий</td><td>Средняя</td><td>Высокое</td><td>Очередь + retry + ежесуточная сверка статусов</td></tr>
+            <tr><td>R4</td><td>Несоответствие 54-ФЗ (чеки)</td><td>Высокая</td><td>Высокое</td><td>«Чеки от ЮKassa», тестирование чека на этапе 2</td></tr>
+            <tr><td>R5</td><td>Двойные списания</td><td>Средняя</td><td>Критичное</td><td>Idempotency keys, проверка статуса перед повтором</td></tr>
+        </table>
     </div>
-  </div>
-  <div class="redirect-wrapper">
-    <div class="redirect-box">
-      <div class="redirect-header" style="background:var(--sber)">
-        🟢&nbsp;&nbsp;Sberbank Pay
-      </div>
-      <div class="redirect-body">
-        <p>Вы будете перенаправлены в приложение <strong>СберБанк Онлайн</strong> для подтверждения оплаты. Или отсканируйте QR-код.</p>
-        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;margin-bottom:16px;border:1px solid var(--g200)">
-          <div style="font-size:13px;color:var(--g600)">📱 Откройте СберБанк Онлайн и отсканируйте QR-код для оплаты без редиректа</div>
-          <div style="margin-top:8px;font-size:11px;color:var(--g400)">Поддерживает: Мир, Visa, Mastercard, СБП</div>
-        </div>
-        <div class="redirect-amount">
-          <span>Сумма к оплате</span>
-          <span>2 690 ₽</span>
-        </div>
-        <button class="btn-primary" style="margin-top:0;background:var(--sber)" onclick="simulateRedirect('sber')">Продолжить в приложение &rarr;</button>
-        <div class="redirect-note">Комиссия 1.2–1.8% + ₽5 будет добавлена при подтверждении</div>
-      </div>
-      <div class="redirect-back">
-        <button onclick="goTo('s2')">← Вернуться к выбору способа оплаты</button>
-      </div>
+
+    <div id="abtest" class="tab-content">
+        <h2>07-abtest-plan.md</h2>
+        <h3>План A/B-теста перед полной раскаткой</h3>
+        <p><strong>Гипотеза:</strong> добавление Stripe и PayPal для зарубежной аудитории увеличит конверсию checkout минимум на 8 п.п.</p>
+        <p><strong>Дизайн:</strong> 50% пользователей (гео за пределами РФ) видят только текущий способ оплаты (контроль), 50% видят новые шлюзы (тест).</p>
+        <p><strong>Primary метрика:</strong> Checkout Conversion Rate.</p>
+        <p><strong>Вторичные:</strong> Refund Rate, Chargeback Rate, NPS блока оплаты.</p>
+        <p><strong>Длительность:</strong> 2 недели (для стат. значимости).</p>
+        <p><strong>Критерий успеха:</strong> p-value < 0.05, рост CR ≥ 5% относительно контроля.</p>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 6 — SUCCESS
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s6">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Мои заказы</a></div>
-  </nav>
-  <div class="result-wrapper">
-    <div class="result-box">
-      <div class="result-icon success">✓</div>
-      <div class="result-title">Заказ оплачен!</div>
-      <div class="result-subtitle">Спасибо за покупку в BookShop</div>
-      <div class="result-details">
-        <div class="result-row"><span class="k">Номер заказа</span><span class="v">#BS-2025-04817</span></div>
-        <div class="result-row"><span class="k">Способ оплаты</span><span class="v" id="successMethod">Stripe (карта ····4242)</span></div>
-        <div class="result-row"><span class="k">Сумма</span><span class="v">2 732 ₽</span></div>
-        <div class="result-row"><span class="k">Дата</span><span class="v">03.05.2025, 14:32</span></div>
-        <div class="result-row"><span class="k">Статус</span><span class="v" style="color:var(--green)">✅ Оплачено</span></div>
-      </div>
-      <div class="result-email">📧&nbsp;Квитанция отправлена на вашу почту</div>
-      <button class="btn-primary" style="margin-top:0" onclick="goTo('s1')">Вернуться на главную</button>
+    <div id="sprint1" class="tab-content">
+        <h2>sprint-1-goals.md</h2>
+        <h3>Первый спринт (2 недели): Foundation</h3>
+        <p><strong>Цель:</strong> построить Payment Gateway Manager и провести первый end-to-end платёж через mock-адаптер.</p>
+        <ul>
+            <li>Спроектировать интерфейс PAL (createPayment, capture, refund, getStatus, handleWebhook).</li>
+            <li>Реализовать mock-адаптер для интеграционного тестирования.</li>
+            <li>Настроить очередь webhook-событий с idempotency.</li>
+            <li>Покрыть автотестами ключевые сценарии (≥80% coverage).</li>
+        </ul>
+        <p><strong>Definition of Done:</strong> код в основной ветке, тесты проходят, PR просмотрен Tech Lead'ом, документация API в Confluence.</p>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 7 — ERROR
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s7">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <button class="btn-primary" style="margin-top:0" onclick="simulateRedirect('paypal')">Перейти на PayPal &rarr;</button>
-        <div class="redirect-note">Нажимая кнопку, вы соглашаетесь с условиями PayPal User Agreement</div>
-      </div>
-      <div class="redirect-back">
-        <button onclick="goTo('s2')">← Вернуться к выбору способа оплаты</button>
-      </div>
+    <div id="retro1" class="tab-content">
+        <h2>retrospective-1.md</h2>
+        <h3>Ретроспектива спринта 1</h3>
+        <p><strong>Что прошло хорошо:</strong> интерфейс PAL спроектирован за 2 дня, mock-адаптер готов раньше срока.</p>
+        <p><strong>Что можно улучшить:</strong> настройка CI/CD заняла больше времени из-за нехватки DevOps-ресурса.</p>
+        <p><strong>Action items:</strong> на следующий спринт увеличить аллокацию DevOps до 0.5 FTE, добавить в DoD проверку деплоя в staging.</p>
     </div>
-  </div>
-</div>
 
-<!-- ══════════════════════════════════════════════════
-     SCREEN 5 — SBERBANK PAY
-════════════════════════════════════════════════════ -->
+    <script>
+        function openTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Show selected content
+            document.getElementById(tabId).classList.add('active');
 
-<div class="screen" id="s5">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="steps-wrapper">
-    <div class="steps">
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Корзина</div></div>
-      <div class="step done"><div class="step-circle">✓</div><div class="step-label">Способ оплаты</div></div>
-      <div class="step active"><div class="step-circle">3</div><div class="step-label">Оплата</div></div>
-      <div class="step"><div class="step-circle">4</div><div class="step-label">Результат</div></div>
-    </div>
-  </div>
-  <div class="redirect-wrapper">
-    <div class="redirect-box">
-      <div class="redirect-header" style="background:var(--sber)">
-        🟢&nbsp;&nbsp;Sberbank Pay
-      </div>
-      <div class="redirect-body">
-        <p>Вы будете перенаправлены в приложение <strong>СберБанк Онлайн</strong> для подтверждения оплаты. Или отсканируйте QR-код.</p>
-        <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:center;margin-bottom:16px;border:1px solid var(--g200)">
-          <div style="font-size:13px;color:var(--g600)">📱 Откройте СберБанк Онлайн и отсканируйте QR-код для оплаты без редиректа</div>
-          <div style="margin-top:8px;font-size:11px;color:var(--g400)">Поддерживает: Мир, Visa, Mastercard, СБП</div>
-        </div>
-        <div class="redirect-amount">
-          <span>Сумма к оплате</span>
-          <span>2 690 ₽</span>
-        </div>
-        <button class="btn-primary" style="margin-top:0;background:var(--sber)" onclick="simulateRedirect('sber')">Продолжить в приложение &rarr;</button>
-        <div class="redirect-note">Комиссия 1.2–1.8% + ₽5 будет добавлена при подтверждении</div>
-      </div>
-      <div class="redirect-back">
-        <button onclick="goTo('s2')">← Вернуться к выбору способа оплаты</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     SCREEN 6 — SUCCESS
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s6">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Мои заказы</a></div>
-  </nav>
-  <div class="result-wrapper">
-    <div class="result-box">
-      <div class="result-icon success">✓</div>
-      <div class="result-title">Заказ оплачен!</div>
-      <div class="result-subtitle">Спасибо за покупку в BookShop</div>
-      <div class="result-details">
-        <div class="result-row"><span class="k">Номер заказа</span><span class="v">#BS-2025-04817</span></div>
-        <div class="result-row"><span class="k">Способ оплаты</span><span class="v" id="successMethod">Stripe (карта ····4242)</span></div>
-        <div class="result-row"><span class="k">Сумма</span><span class="v">2 732 ₽</span></div>
-        <div class="result-row"><span class="k">Дата</span><span class="v">03.05.2025, 14:32</span></div>
-        <div class="result-row"><span class="k">Статус</span><span class="v" style="color:var(--green)">✅ Оплачено</span></div>
-      </div>
-      <div class="result-email">📧&nbsp;Квитанция отправлена на вашу почту</div>
-      <button class="btn-primary" style="margin-top:0" onclick="goTo('s1')">Вернуться на главную</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     SCREEN 7 — ERROR
-════════════════════════════════════════════════════ -->
-
-<div class="screen" id="s7">
-  <nav>
-    <div class="logo">📚 BookShop</div>
-    <div class="nav-links"><a href="#">Помощь</a></div>
-  </nav>
-  <div class="result-wrapper">
-    <div class="result-box">
-      <div class="result-icon error">✕</div>
-      <div class="result-title">Ошибка оплаты</div>
-      <div class="result-subtitle">Платёж не прошёл — недостаточно средств</div>
-      <div class="error-code">card_declined · insufficient_funds · decline_code: generic_decline</div>
-      <div class="error-tips">
-        <h4>Что можно сделать:</h4>
-        <li>• Проверьте баланс и лимиты карты</li>
-        <li>• Попробуйте другую карту</li>
-        <li>• Выберите другой способ оплаты (PayPal, Sberbank Pay)</li>
-        <li>• Обратитесь в поддержку банка-эмитента</li>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" onclick="goTo('s3')" style="flex:1">Попробовать снова</button>
-        <button class="btn-secondary" onclick="goTo('s2')" style="flex:1">Другой способ</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Confetti canvas -->
-
-<div class="confetti" id="confettiContainer"></div>
-
-<script>
-  let selectedMethod = 'stripe';
-
-  function goTo(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    window.scrollTo(0, 0);
-  }
-
-  function selectMethod(el, method) {
-    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    selectedMethod = method;
-  }
-
-  function continueToPayment() {
-    if (selectedMethod === 'stripe') goTo('s3');
-    else if (selectedMethod === 'paypal') goTo('s4');
-    else if (selectedMethod === 'sber') goTo('s5');
-  }
-
-  function formatCard(el) {
-    let v = el.value.replace(/\D/g, '').slice(0, 16);
-    el.value = v.replace(/(.{4})/g, '$1  ').trim();
-  }
-
-  function formatExp(el) {
-    let v = el.value.replace(/\D/g, '').slice(0, 4);
-    if (v.length >= 2) v = v.slice(0, 2) + ' / ' + v.slice(2);
-    el.value = v;
-  }
-
-  function showLoading(text = 'Обрабатываем платёж…') {
-    document.getElementById('loadingText').textContent = text;
-    document.getElementById('loadingOverlay').classList.add('show');
-  }
-  function hideLoading() {
-    document.getElementById('loadingOverlay').classList.remove('show');
-  }
-
-  function submitStripe() {
-    const num = document.getElementById('cardNum').value.replace(/\s/g, '');
-    const exp = document.getElementById('cardExp').value;
-    const cvc = document.getElementById('cardCVC').value;
-    const name = document.getElementById('cardName').value;
-    const errEl = document.getElementById('stripeError');
-
-    if (num.length < 16  !exp  cvc.length < 3 || !name) {
-      errEl.textContent = '⚠️ Пожалуйста, заполните все поля корректно';
-      errEl.style.display = 'flex';
-      return;
-    }
-    errEl.style.display = 'none';
-    showLoading('Авторизация через Stripe…');
-
-    // Simulate: test card 4000 0000 0000 0002 → decline
-    setTimeout(() => {
-      hideLoading();
-      if (num === '4000000000000002') {
-        errEl.style.display = 'flex';
-        errEl.textContent = '⚠️ Недостаточно средств — попробуйте другую карту';
-        goTo('s7');
-      } else {
-        document.getElementById('successMethod').textContent = 'Stripe (карта ····' + num.slice(-4) + ')';
-        goTo('s6');
-        launchConfetti();
-      }
-    }, 2200);
-  }
-
-  function simulateRedirect(method) {
-    const label = method === 'paypal' ? 'Переход на PayPal…' : 'Подключение к СберБанк…';
-    showLoading(label);
-    setTimeout(() => {
-      hideLoading();
-      document.getElementById('successMethod').textContent =
-        method === 'paypal' ? 'PayPal (account@example.com)' : 'Sberbank Pay (СБП)';
-      goTo('s6');
-      launchConfetti();
-    }, 2000);
-  }
-
-  function changeQty(btn, delta) {
-    const val = btn.parentElement.querySelector('.qty-val');
-    let n = parseInt(val.textContent) + delta;
-    if (n < 1) n = 1;
-    val.textContent = n;
-  }
-
-  function launchConfetti() {
-    const container = document.getElementById('confettiContainer');
-    container.innerHTML = '';
-    const colors = ['#1E3A8A','#10B981','#635BFF','#F59E0B','#EF4444','#21A038'];
-    for (let i = 0; i < 60; i++) {
-      const dot = document.createElement('div');
-      dot.className = 'dot';
-      const size = 6 + Math.random() * 10;
-      dot.style.cssText = `
-        width:${size}px; height:${size}px;
-        left:${Math.random()*100}vw;
-        top:-20px;
-        background:${colors[Math.floor(Math.random()*colors.length)]};
-        animation-duration:${1.5 + Math.random()*2}s;
-        animation-delay:${Math.random()*0.8}s;
-        opacity:${0.6 + Math.random()*0.4};
-      `;
-      container.appendChild(dot);
-    }
-    setTimeout(() => container.innerHTML = '', 4000);
-  }
-</script>
-
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            // Find the corresponding tab button (not perfectly mapped for all, but we can match by onclick)
+            const buttons = document.querySelectorAll('.tab');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
+                    btn.classList.add('active');
+                }
+            });
+            // Also activate any matching file tree item highlight (optional)
+        }
+    </script>
 </body>
 </html>
